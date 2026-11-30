@@ -10,13 +10,13 @@
     />
     <meta name="theme-color" content="#f7f5ef" />
     <link rel="canonical" href="/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="CartGuard — checkout path audit" />
     <meta
       property="og:description"
       content="Thirty checks, one report, one ticket, one re-test. Runs in your browser."
     />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f4d3a'/%3E%3Cpath d='M9 12h14l-1.6 9H10.6z' fill='none' stroke='%23f7f5ef' stroke-width='1.8'/%3E%3Ccircle cx='13' cy='24' r='1.6' fill='%23f7f5ef'/%3E%3Ccircle cx='20' cy='24' r='1.6' fill='%23f7f5ef'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
@@ -25,6 +25,7 @@
         <a class="brand" href="/">Cart<span>Guard</span></a>
         <nav class="site-nav">
           <a href="#how">How it works</a>
+          <a href="#report">The report</a>
           <a href="#checks">The 30 checks</a>
           <a href="#pricing">Price</a>
           <a href="#faq">Questions</a>
@@ -40,17 +41,21 @@
             <p class="eyebrow">For shop owners, not developers</p>
             <h1>Check the whole checkout, not just the <em>front page</em>.</h1>
             <p class="hero-lead">
-              Most shops are tested where the traffic is and never where the money is. CartGuard walks you
-              through thirty checks along one real purchase — product page, cart, order form, payment — and
-              turns what you find into a report and a ticket someone can fix.
+              Most shops are tested where the traffic is and never where the money is. CartGuard
+              walks you through thirty checks along one real purchase — product page, cart, order
+              form, payment — and turns what you find into a report and a ticket someone can fix.
             </p>
             <div class="hero-actions">
               <a class="btn btn-primary" data-buy href="#pricing">Open CartGuard — <span data-price>$29.99</span></a>
               <a class="btn btn-ghost" href="/app.html">Try the audit first</a>
             </div>
-            <p class="hero-note">
-              Runs in your browser. No account, no tracking, nothing you type is sent anywhere.
-            </p>
+            <p class="hero-note">No account needed to look around. The free audit is the whole checklist.</p>
+            <div class="trust">
+              <span>One-time payment</span>
+              <span>No subscription</span>
+              <span>No shop login</span>
+              <span>Nothing you type is uploaded</span>
+            </div>
           </div>
 
           <aside class="path-card">
@@ -73,9 +78,9 @@
           <div class="section-head">
             <h2>A checklist is only useful if it ends in something a team can act on.</h2>
             <p>
-              So the audit does not stop at pass and fail. Every failure keeps your note and a link to the
-              evidence, lands in a printable report, and appears in a ticket you can paste into an email or
-              a task tracker.
+              So the audit does not stop at pass and fail. Every failure keeps your note and a link
+              to the evidence, lands in a printable report, and appears in a ticket you can paste
+              into an email or a task tracker. Then you re-test the fix and the report says so.
             </p>
           </div>
           <div class="steps">
@@ -92,14 +97,63 @@
             <div class="step">
               <p class="num">03</p>
               <h3>Hand over the findings</h3>
-              <p>A report you can print or save as PDF, and a ticket grouped by severity for the person who fixes it.</p>
+              <p>A report you can print or save as PDF, and a ticket grouped by severity for whoever fixes it.</p>
             </div>
             <div class="step">
               <p class="num">04</p>
               <h3>Re-test the fixes</h3>
-              <p>After the repair, mark each failure as verified. The report shows the before and after with timestamps.</p>
+              <p>After the repair, mark each failure as verified. The report shows the before and after with dates.</p>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section class="section" id="report">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>This is what you end up with.</h2>
+            <p>
+              One page for you, one for whoever fixes the shop. Below is a shortened example of the
+              report, with invented notes, so nothing here is a claim about anyone's shop.
+            </p>
+          </div>
+          <div class="sample-wrap">
+            <div class="sample-head">
+              <h3>Nordic Ceramics — checkout audit</h3>
+              <span>Example report</span>
+            </div>
+            <table class="report">
+              <thead>
+                <tr><th>Severity</th><th>Check</th><th>What was seen</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="sev sev-critical">Critical</span></td>
+                  <td>Shopping cost appears before the form</td>
+                  <td class="note">Delivery is only shown after the address step, and the cheapest option adds 12% to the basket.</td>
+                </tr>
+                <tr>
+                  <td><span class="sev sev-critical">Critical</span></td>
+                  <td>Confirmation email arrives</td>
+                  <td class="note">Order placed, no email after 40 minutes. Found in the spam folder the next day.</td>
+                </tr>
+                <tr>
+                  <td><span class="sev sev-major">Major</span></td>
+                  <td>Changing shipping keeps the form</td>
+                  <td class="note">Switching to courier cleared the street and postcode fields.</td>
+                </tr>
+                <tr>
+                  <td><span class="sev sev-minor">Minor</span></td>
+                  <td>Two tabs stay in sync</td>
+                  <td class="note">Second tab kept the old quantity after refresh.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint">
+            The ticket is the same content reshaped for a developer: reproduce, what was seen,
+            evidence, status. Pro adds the printable version, the ticket export and the re-test log.
+          </p>
         </div>
       </section>
 
@@ -108,8 +162,8 @@
           <div class="section-head">
             <h2>Thirty checks, written to be done in an afternoon.</h2>
             <p>
-              Nothing here needs a developer to run. Each one is a click, a look and a decision, with a
-              severity so you know what to fix first.
+              Nothing here needs a developer to run. Each one is a click, a look and a decision, with
+              a severity so you know what to fix first.
             </p>
           </div>
           <div class="stage-grid">
@@ -158,7 +212,34 @@
               </ul>
             </div>
           </div>
-          <p class="hint">The full list is inside the app, with the instruction and the reason for each check.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Honest about where it fits.</h2>
+          </div>
+          <div class="split">
+            <div class="split-col yes">
+              <h3>Worth buying if…</h3>
+              <ul>
+                <li>You run one shop, or a few, and every lost order is your money.</li>
+                <li>You suspect checkout is leaking but cannot prove where.</li>
+                <li>You have a developer or agency and want to hand them facts, not feelings.</li>
+                <li>You just changed a theme, a payment method or a shipping rule.</li>
+              </ul>
+            </div>
+            <div class="split-col no">
+              <h3>Not for you if…</h3>
+              <ul>
+                <li>You want continuous 24/7 automated monitoring. This is manual, on purpose.</li>
+                <li>You want someone else to fix the shop. The ticket is for your team or agency.</li>
+                <li>You need a certificate or a compliance stamp. This is a record of what you saw.</li>
+                <li>You cannot place one real low-value order and refund it afterwards.</li>
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -167,8 +248,8 @@
           <div class="section-head">
             <h2>One price, no subscription.</h2>
             <p>
-              Buy once, get a licence key, unlock the full audit. Run it on every shop you own or manage,
-              as often as you like.
+              Buy once, get a licence key, unlock the full audit. Run it on every shop you own or
+              manage, as often as you like.
             </p>
           </div>
           <div class="price-grid">
@@ -182,12 +263,13 @@
                 <li>Printable report with evidence notes</li>
                 <li>Ticket export, grouped by severity</li>
                 <li>Re-test log after each fix</li>
-                <li>Backup and restore of your audits as a file</li>
+                <li>Backup, restore and CSV export of your audits</li>
                 <li class="off">No subscription, no account, no card stored here</li>
               </ul>
               <a class="btn btn-primary btn-block" data-buy href="#pricing">Buy on Payhip — <span data-price>$29.99</span></a>
               <p class="price-foot">
-                You get a licence key on the Payhip confirmation page and by email. Paste it in the app to unlock.
+                You get a licence key on the Payhip confirmation page and by email. Paste it in the
+                app to unlock.
               </p>
             </div>
             <div class="price-card">
@@ -195,12 +277,13 @@
               <h3>Try before buying</h3>
               <p class="price-amount">$0 <small>forever</small></p>
               <ul>
-                <li>All 30 checks, visible</li>
+                <li>All 30 checks, visible and usable</li>
                 <li>One shop in progress at a time</li>
                 <li>On-screen report with your notes</li>
+                <li>Example audit to see how it feels</li>
                 <li class="off">Printing and PDF export</li>
                 <li class="off">Ticket export</li>
-                <li class="off">Re-test log</li>
+                <li class="off">Re-test log and CSV export</li>
                 <li class="off">More than one shop</li>
               </ul>
               <a class="btn btn-ghost btn-block" href="/app.html">Open the free audit</a>
@@ -219,55 +302,65 @@
             <details>
               <summary>Does it crawl my shop automatically?</summary>
               <p>
-                No, and that is deliberate. Most checkout failures are invisible to an automated crawler:
-                a payment that returns to the wrong page, an email that lands in spam, an order that never
-                reaches the admin. You run each check in your own shop and record what happened.
+                No, and that is deliberate. Most checkout failures are invisible to an automated
+                crawler: a payment that returns to the wrong page, an email that lands in spam, an
+                order that never reaches the admin. You run each check in your own shop and record
+                what happened.
               </p>
             </details>
             <details>
               <summary>What exactly do I get for the money?</summary>
               <p>
-                A licence key that unlocks the full audit in your browser: unlimited shops, the printable
-                report, the ticket export and the re-test log. The checks themselves are visible before you
-                buy, so you can judge them first.
+                A licence key that unlocks the full audit in your browser: unlimited shops, the
+                printable report, the ticket export, the re-test log and CSV export. The checks
+                themselves are visible before you buy, so you can judge them first.
+              </p>
+            </details>
+            <details>
+              <summary>How long does one audit take?</summary>
+              <p>
+                Plan on an afternoon, forty to ninety minutes, mostly because a real payment test
+                needs a real order and a look at your inbox and admin afterwards. You can leave it
+                and come back; everything is saved as you go.
               </p>
             </details>
             <details>
               <summary>Do I have to send you my card details or my shop password?</summary>
               <p>
-                Never. CartGuard asks for no shop login and no card data. When you test a real payment you
-                use your own card in your own shop and refund it, exactly as you would normally. Nothing you
-                type into the audit leaves your device.
+                Never. CartGuard asks for no shop login and no card data. When you test a real
+                payment you use your own card in your own shop and refund it, exactly as you would
+                normally. Nothing you type into the audit leaves your device.
               </p>
             </details>
             <details>
               <summary>My shop does not take card payments. Is it still useful?</summary>
               <p>
-                Yes. Three of the four stages are payment-agnostic, and the payment stage asks about whatever
-                method your customers actually use, including bank transfer or cash on delivery.
+                Yes. Three of the four stages are payment-agnostic, and the payment stage asks about
+                whatever method your customers actually use, including bank transfer or cash on
+                delivery.
               </p>
             </details>
             <details>
               <summary>What if I lose the file or change computer?</summary>
               <p>
-                Your audits live in your browser's local storage, so use the backup button and keep the
-                exported file. You can restore it on any computer. The licence key is in your Payhip email,
-                so it can be re-entered anywhere.
+                Your audits live in your browser's local storage, so use the backup button and keep
+                the exported file. You can restore it on any computer. The licence key is in your
+                Payhip email, so it can be re-entered anywhere.
               </p>
             </details>
             <details>
               <summary>Can two people use one key?</summary>
               <p>
-                The licence is for you and the shops you personally manage. If you run an agency and want
-                keys for a team, mail <a data-support href="#faq">support</a> and we will sort out a
-                sensible arrangement.
+                The licence covers you and the shops you personally manage. If you run an agency and
+                want keys for a team, mail <a data-support href="#faq">support</a> and we will sort
+                out a sensible arrangement.
               </p>
             </details>
             <details>
               <summary>Refunds?</summary>
               <p>
-                Because the checks are fully visible before purchase, the free version is the trial. Refund
-                requests are handled through Payhip under their policy; write to
+                Because the checks are fully usable before purchase, the free version is the trial.
+                Refund requests are handled through Payhip under their policy; write to
                 <a data-support href="#faq">support</a> and you will get a human answer.
               </p>
             </details>
@@ -292,7 +385,8 @@
         <nav>
           <a href="/app.html">The audit</a>
           <a href="#pricing">Price</a>
-          <a href="#faq">Questions</a>
+          <a href="/privacy.html">Privacy</a>
+          <a href="/terms.html">Terms of the licence</a>
           <a data-support href="#faq">Support</a>
         </nav>
       </div>
