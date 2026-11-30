@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CartGuard — a 30-point checkout path audit for small shops</title>
+    <meta
+      name="description"
+      content="Run a guided 30-point audit of your own checkout: product page, cart, form and payment. Get a report you can print and a ticket your developer can act on. One-time payment."
+    />
+    <meta name="theme-color" content="#f7f5ef" />
+    <link rel="canonical" href="/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="CartGuard — checkout path audit" />
+    <meta
+      property="og:description"
+      content="Thirty checks, one report, one ticket, one re-test. Runs in your browser."
+    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f4d3a'/%3E%3Cpath d='M9 12h14l-1.6 9H10.6z' fill='none' stroke='%23f7f5ef' stroke-width='1.8'/%3E%3Ccircle cx='13' cy='24' r='1.6' fill='%23f7f5ef'/%3E%3Ccircle cx='20' cy='24' r='1.6' fill='%23f7f5ef'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="brand" href="/">Cart<span>Guard</span></a>
+        <nav class="site-nav">
+          <a href="#how">How it works</a>
+          <a href="#checks">The 30 checks</a>
+          <a href="#pricing">Price</a>
+          <a href="#faq">Questions</a>
+        </nav>
+        <a class="btn btn-primary" data-buy href="#pricing">Get it — <span data-price>$29.99</span></a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div>
+            <p class="eyebrow">For shop owners, not developers</p>
+            <h1>Check the whole checkout, not just the <em>front page</em>.</h1>
+            <p class="hero-lead">
+              Most shops are tested where the traffic is and never where the money is. CartGuard walks you
+              through thirty checks along one real purchase — product page, cart, order form, payment — and
+              turns what you find into a report and a ticket someone can fix.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" data-buy href="#pricing">Open CartGuard — <span data-price>$29.99</span></a>
+              <a class="btn btn-ghost" href="/app.html">Try the audit first</a>
+            </div>
+            <p class="hero-note">
+              Runs in your browser. No account, no tracking, nothing you type is sent anywhere.
+            </p>
+          </div>
+
+          <aside class="path-card">
+            <h2>One purchase, four stages</h2>
+            <ul class="path-list">
+              <li><span class="num">01</span><span>Product page</span><span class="count">8 checks</span></li>
+              <li><span class="num">02</span><span>Cart</span><span class="count">6 checks</span></li>
+              <li><span class="num">03</span><span>Checkout form</span><span class="count">9 checks</span></li>
+              <li><span class="num">04</span><span>Payment</span><span class="count">7 checks</span></li>
+            </ul>
+            <p class="path-foot">
+              Each check says what to click, what "working" looks like, and why it matters in money.
+            </p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section" id="how">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>A checklist is only useful if it ends in something a team can act on.</h2>
+            <p>
+              So the audit does not stop at pass and fail. Every failure keeps your note and a link to the
+              evidence, lands in a printable report, and appears in a ticket you can paste into an email or
+              a task tracker.
+            </p>
+          </div>
+          <div class="steps">
+            <div class="step">
+              <p class="num">01</p>
+              <h3>Set up the shop</h3>
+              <p>Store name, URL, who is testing. That is the whole setup — no account, no integration.</p>
+            </div>
+            <div class="step">
+              <p class="num">02</p>
+              <h3>Walk the path</h3>
+              <p>Thirty checks in the order a customer meets them. Pass, fail or not applicable, plus a note.</p>
+            </div>
+            <div class="step">
+              <p class="num">03</p>
+              <h3>Hand over the findings</h3>
+              <p>A report you can print or save as PDF, and a ticket grouped by severity for the person who fixes it.</p>
+            </div>
+            <div class="step">
+              <p class="num">04</p>
+              <h3>Re-test the fixes</h3>
+              <p>After the repair, mark each failure as verified. The report shows the before and after with timestamps.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="checks">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Thirty checks, written to be done in an afternoon.</h2>
+            <p>
+              Nothing here needs a developer to run. Each one is a click, a look and a decision, with a
+              severity so you know what to fix first.
+            </p>
+          </div>
+          <div class="stage-grid">
+            <div class="stage-card">
+              <h3>01 — Product page</h3>
+              <p>From the listing to the add-to-cart click.</p>
+              <ul>
+                <li><span class="dot"></span>Add to cart responds within two seconds</li>
+                <li><span class="dot"></span>A missing variant is explained</li>
+                <li><span class="dot"></span>Price and currency match the cart</li>
+                <li><span class="dot"></span>Stock status is honest</li>
+                <li><span class="dot"></span>Delivery time and cost stated early</li>
+              </ul>
+            </div>
+            <div class="stage-card">
+              <h3>02 — Cart</h3>
+              <p>What the basket keeps, recalculates and shows.</p>
+              <ul>
+                <li><span class="dot"></span>Cart survives a refresh</li>
+                <li><span class="dot"></span>Cart survives coming back later</li>
+                <li><span class="dot"></span>Quantity change recalculates totals</li>
+                <li><span class="dot"></span>Empty cart is a real state</li>
+                <li><span class="dot"></span>Shipping appears before the form</li>
+              </ul>
+            </div>
+            <div class="stage-card">
+              <h3>03 — Checkout form</h3>
+              <p>Address, shipping and validation.</p>
+              <ul>
+                <li><span class="dot"></span>Guest checkout is possible</li>
+                <li><span class="dot"></span>Errors do not wipe the form</li>
+                <li><span class="dot"></span>Autofill lands in the right fields</li>
+                <li><span class="dot"></span>Your market's formats are accepted</li>
+                <li><span class="dot"></span>Changing shipping keeps the form</li>
+              </ul>
+            </div>
+            <div class="stage-card">
+              <h3>04 — Payment</h3>
+              <p>The charge, the return trip and the order.</p>
+              <ul>
+                <li><span class="dot"></span>A real low-value order completes</li>
+                <li><span class="dot"></span>A failed payment explains itself</li>
+                <li><span class="dot"></span>Bank verification returns to the shop</li>
+                <li><span class="dot"></span>Confirmation email arrives</li>
+                <li><span class="dot"></span>Order lands in the shop admin</li>
+              </ul>
+            </div>
+          </div>
+          <p class="hint">The full list is inside the app, with the instruction and the reason for each check.</p>
+        </div>
+      </section>
+
+      <section class="section" id="pricing">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>One price, no subscription.</h2>
+            <p>
+              Buy once, get a licence key, unlock the full audit. Run it on every shop you own or manage,
+              as often as you like.
+            </p>
+          </div>
+          <div class="price-grid">
+            <div class="price-card featured">
+              <span class="tag">Full version</span>
+              <h3>CartGuard Pro</h3>
+              <p class="price-amount" data-price>$29.99 <small>one-time</small></p>
+              <ul>
+                <li>All 30 checks, with instructions and reasons</li>
+                <li>Unlimited shops and unlimited re-runs</li>
+                <li>Printable report with evidence notes</li>
+                <li>Ticket export, grouped by severity</li>
+                <li>Re-test log after each fix</li>
+                <li>Backup and restore of your audits as a file</li>
+                <li class="off">No subscription, no account, no card stored here</li>
+              </ul>
+              <a class="btn btn-primary btn-block" data-buy href="#pricing">Buy on Payhip — <span data-price>$29.99</span></a>
+              <p class="price-foot">
+                You get a licence key on the Payhip confirmation page and by email. Paste it in the app to unlock.
+              </p>
+            </div>
+            <div class="price-card">
+              <span class="tag">Free</span>
+              <h3>Try before buying</h3>
+              <p class="price-amount">$0 <small>forever</small></p>
+              <ul>
+                <li>All 30 checks, visible</li>
+                <li>One shop in progress at a time</li>
+                <li>On-screen report with your notes</li>
+                <li class="off">Printing and PDF export</li>
+                <li class="off">Ticket export</li>
+                <li class="off">Re-test log</li>
+                <li class="off">More than one shop</li>
+              </ul>
+              <a class="btn btn-ghost btn-block" href="/app.html">Open the free audit</a>
+              <p class="price-foot">Enough to see whether the audit finds anything in your shop.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <div class="wrap-narrow">
+          <div class="section-head">
+            <h2>Questions worth asking before you pay.</h2>
+          </div>
+          <div class="faq">
+            <details>
+              <summary>Does it crawl my shop automatically?</summary>
+              <p>
+                No, and that is deliberate. Most checkout failures are invisible to an automated crawler:
+                a payment that returns to the wrong page, an email that lands in spam, an order that never
+                reaches the admin. You run each check in your own shop and record what happened.
+              </p>
+            </details>
+            <details>
+              <summary>What exactly do I get for the money?</summary>
+              <p>
+                A licence key that unlocks the full audit in your browser: unlimited shops, the printable
+                report, the ticket export and the re-test log. The checks themselves are visible before you
+                buy, so you can judge them first.
+              </p>
+            </details>
+            <details>
+              <summary>Do I have to send you my card details or my shop password?</summary>
+              <p>
+                Never. CartGuard asks for no shop login and no card data. When you test a real payment you
+                use your own card in your own shop and refund it, exactly as you would normally. Nothing you
+                type into the audit leaves your device.
+              </p>
+            </details>
+            <details>
+              <summary>My shop does not take card payments. Is it still useful?</summary>
+              <p>
+                Yes. Three of the four stages are payment-agnostic, and the payment stage asks about whatever
+                method your customers actually use, including bank transfer or cash on delivery.
+              </p>
+            </details>
+            <details>
+              <summary>What if I lose the file or change computer?</summary>
+              <p>
+                Your audits live in your browser's local storage, so use the backup button and keep the
+                exported file. You can restore it on any computer. The licence key is in your Payhip email,
+                so it can be re-entered anywhere.
+              </p>
+            </details>
+            <details>
+              <summary>Can two people use one key?</summary>
+              <p>
+                The licence is for you and the shops you personally manage. If you run an agency and want
+                keys for a team, mail <a data-support href="#faq">support</a> and we will sort out a
+                sensible arrangement.
+              </p>
+            </details>
+            <details>
+              <summary>Refunds?</summary>
+              <p>
+                Because the checks are fully visible before purchase, the free version is the trial. Refund
+                requests are handled through Payhip under their policy; write to
+                <a data-support href="#faq">support</a> and you will get a human answer.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <div class="cta-band">
+          <div>
+            <h2>The next order is the one that pays for this.</h2>
+            <p>Thirty checks, one afternoon, one report you can act on. If nothing is broken, you will know that too.</p>
+          </div>
+          <a class="btn" data-buy href="#pricing">Get CartGuard — <span data-price>$29.99</span></a>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <span>© <span data-year>2026</span> CartGuard. A self-audit tool, not an automated monitoring service.</span>
+        <nav>
+          <a href="/app.html">The audit</a>
+          <a href="#pricing">Price</a>
+          <a href="#faq">Questions</a>
+          <a data-support href="#faq">Support</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script type="module" src="/site.js"></script>
+  </body>
+</html>
