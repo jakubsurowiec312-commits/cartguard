@@ -1,5 +1,6 @@
 import { CONFIG } from "./config.js";
 import { STAGES, CHECKS, CHECKS_BY_STAGE, SEVERITY_LABEL, checkById, stageById } from "./checks.js";
+import { REPORT_TEMPLATES, renderTemplate } from "./templates.js";
 
 const STORAGE_KEY = "cartguard.v1";
 const EMPTY_RESULT = { status: "", note: "", evidence: "", testedAt: "" };
@@ -22,7 +23,7 @@ let saveTimer = 0;
 /* ---------------------------------------------------------------- state --- */
 
 function blankState() {
-  return { licence: { key: "", valid: false, email: "", checkedAt: 0 }, projects: [], activeId: null };
+  return { licence: { key: "", valid: false, email: "", checkedAt: 0 }, projects: [], activeId: null, template: "full" };
 }
 
 function normalizeProject(raw) {
@@ -79,6 +80,7 @@ function loadState() {
       return {
         licence,
         projects,
+        template: REPORT_TEMPLATES.some((item) => item.id === parsed.template) ? parsed.template : "full",
         activeId: projects.some((project) => project.id === parsed.activeId)
           ? parsed.activeId
           : projects.length
@@ -411,16 +413,6 @@ function renderAudit() {
   }
 }
 
-function progressHTML(summary) {
-  const percent = summary.applicable ? summary.score : 0;
-  return `<div class="stats">
-    <div class="stat pass"><p class="k">Passed</p><p class="v">${summary.pass}</p></div>
-    <div class="stat fail"><p class="k">Failed</p><p class="v">${summary.fail}</p></div>
-    <div class="stat"><p class="k">Not applicable</p><p class="v">${summary.na}</p></div>
-    <div class="stat"><p class="k">Pass rate</p><p class="v">${percent}%</p></div>
-  </div>`;
-}
-
 function verdictFor(summary) {
   const critical = summary.failures.filter((item) => item.check.severity === "critical").length;
   if (summary.done === 0) {
@@ -459,104 +451,40 @@ function renderReport() {
   const summary = summarize(project);
   const failures = sortedFailures(summary);
   const pro = isPro();
-  const verdict = verdictFor(summary);
+  const template = REPORT_TEMPLATES.some((item) => item.id === state.template) ? state.template : "full";
+  const current = REPORT_TEMPLATES.find((item) => item.id === template);
 
-  const breakdown = STAGES.map((item) => {
-    const stageChecks = CHECKS_BY_STAGE(item.id);
-    const passed = stageChecks.filter((check) => project.results[check.id] && project.results[check.id].status === "pass").length;
-    const failed = stageChecks.filter((check) => project.results[check.id] && project.results[check.id].status === "fail").length;
-    return `<div class="sb">
-      <h4>${esc(item.short)} ${esc(item.label)}</h4>
-      <p class="n">${passed}/${stageChecks.length}</p>
-      <small>${failed ? `${failed} failing` : "no failures"}</small>
-    </div>`;
-  }).join("");
+  const picker = `<div class="tpl-picker" role="group" aria-label="Report template">
+      ${REPORT_TEMPLATES.map((item) => `<button class="tpl-btn${item.id === template ? " is-active" : ""}" type="button" data-template="${item.id}" aria-pressed="${item.id === template}">${esc(item.label)}</button>`).join("")}
+    </div>
+    <p class="tpl-blurb">${esc(current.blurb)}</p>`;
 
-  const topFixes = failures.length
-    ? `<section class="panel">
-        <h2>Fix these first</h2>
-        <p class="panel-lead">The short version, in the order that recovers the most orders per hour of work.</p>
-        <ol class="topfix">
-          ${failures.slice(0, 3).map(({ check, result }) => `<li>
-            <div>
-              <b>${esc(check.title)}</b>
-              <small>${esc(SEVERITY_LABEL[check.severity])} · ${esc(stageById(check.stage).label)}${result.note ? ` · ${esc(result.note.slice(0, 120))}` : ""}</small>
-            </div>
-          </li>`).join("")}
-        </ol>
-      </section>`
-    : "";
-
-  const rows = failures.length
-    ? failures.map(({ check, result }) => {
-        const fix = project.fixes[check.id];
-        let fixCell = `<span class="hint" style="margin:0">Pro</span>`;
-        if (fix) {
-          fixCell = `<span class="sev" style="color:var(--ok);border-color:var(--ok)">Fixed ${esc(fmtDate(fix.at))}</span>
-            <div class="fix-note">
-              <input data-fixnote="${check.id}" value="${esc(fix.note)}" placeholder="How it was fixed" aria-label="How it was fixed" />
-              <button class="link-btn" type="button" data-unfix="${check.id}">undo</button>
-            </div>`;
-        } else if (pro) {
-          fixCell = `<button class="status-btn" type="button" data-fix="${check.id}">Mark re-tested</button>`;
-        }
-        return `<tr>
-          <td><span class="sev sev-${check.severity}">${SEVERITY_LABEL[check.severity]}</span></td>
-          <td><strong>${esc(check.title)}</strong><br /><small style="color:var(--muted)">${esc(stageById(check.stage).label)}</small></td>
-          <td class="note">${result.note ? esc(result.note) : "<em>no note</em>"}${result.evidence ? `<span class="evidence">${esc(result.evidence)}</span>` : ""}</td>
-          <td>${fixCell}</td>
-        </tr>`;
-      }).join("")
-    : `<tr><td colspan="4" class="note">No failures recorded. That is a good result, and worth re-checking after your next change.</td></tr>`;
-
-  const printBlock = pro
+  const printButton = pro
     ? `<button class="btn btn-primary" type="button" id="print-report">Print or save as PDF</button>`
+    : "";
+  const printNote = pro
+    ? `<p class="hint">The page prints as the template above. Your browser's print dialog also offers "Save as PDF".</p>`
     : lockedBoxHTML(
         "Printing is part of Pro",
-        "The on-screen report stays free. Pro unlocks the printable version, the ticket, the re-test log and CSV export.",
+        "Every template stays free on screen. Pro unlocks printing, the ticket, the re-test log and CSV export.",
       );
 
-  view.innerHTML = `<div class="print-head">
-      <p style="font-family:var(--serif);font-size:20px">${esc(CONFIG.BRAND)} — checkout path audit</p>
-      <p style="font-size:13px;color:#555">${esc(project.storeName)} · ${esc(project.storeUrl)} · ${esc(fmtDate(project.createdAt))}</p>
-      <hr />
-    </div>
-    <section class="panel">
-      <h2>${esc(project.storeName || "Untitled shop")}</h2>
-      <p class="panel-lead">
-        ${project.storeUrl ? `${esc(project.storeUrl)} · ` : ""}tested by ${esc(project.tester || "the shop owner")} on ${esc(fmtDate(project.createdAt))}
-        ${project.updatedAt !== project.createdAt ? `, last updated ${esc(fmtDate(project.updatedAt))}` : ""}.
-      </p>
-      ${progressHTML(summary)}
-      <div class="verdict${verdict.tone ? ` ${verdict.tone}` : ""}">
-        <strong>${esc(verdict.title)}</strong>
-        <p>${esc(verdict.text)}</p>
+  view.innerHTML = `<section class="panel report-tools no-print">
+      <div class="tools-row">
+        <div>${picker}</div>
+        ${printButton}
       </div>
-      ${summary.open ? `<p class="hint">${summary.open} check${summary.open === 1 ? "" : "s"} not answered yet. A report is only as complete as the pass.</p>` : ""}
-      <div class="stage-breakdown">${breakdown}</div>
+      ${printNote}
     </section>
-
-    ${topFixes}
-
-    <section class="panel">
-      <h2>What needs fixing</h2>
-      <p class="panel-lead">Ordered by severity. Any critical item is losing orders today.</p>
-      <table class="report">
-        <thead><tr><th>Severity</th><th>Check</th><th>What was seen</th><th>Re-test</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-      <div class="row-actions no-print">${printBlock}</div>
-    </section>
-
-    <section class="panel">
-      <h2>Sign-off</h2>
-      <p class="panel-lead">
-        Passed ${summary.pass} of ${summary.applicable} applicable checks
-        ${summary.fail ? `, ${summary.fail} still failing` : ", no failures recorded"}.
-        Keep this page with the order in which the fixes were made.
-      </p>
-      <p class="hint">Prepared with ${esc(CONFIG.BRAND)} ${esc(CONFIG.VERSION)}. This is a self-audit record, not a certification.</p>
-    </section>`;
+    <div class="report-sheet">${renderTemplate(template, {
+      project,
+      summary,
+      failures,
+      verdict: verdictFor(summary),
+      brand: CONFIG.BRAND,
+      version: CONFIG.VERSION,
+      pro,
+    })}</div>`;
 }
 
 function renderTicket() {
@@ -903,6 +831,14 @@ view.addEventListener("submit", (event) => {
 });
 
 view.addEventListener("click", (event) => {
+  const templateButton = event.target.closest("[data-template]");
+  if (templateButton) {
+    state.template = templateButton.dataset.template;
+    saveState(false);
+    renderReport();
+    return;
+  }
+
   const stageButton = event.target.closest("[data-stage]");
   if (stageButton) {
     stage = stageButton.dataset.stage;
