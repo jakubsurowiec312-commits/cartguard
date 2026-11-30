@@ -1,0 +1,15 @@
+{
+  "name": "cartguard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CartGuard — a guided 30-point checkout path audit for small shops.",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "SEE LICENSE IN LICENSE"
+}
