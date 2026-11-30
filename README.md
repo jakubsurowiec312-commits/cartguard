@@ -15,17 +15,41 @@ Sold as a **one-time purchase** ($29.99) through Payhip; the licence key unlocks
 ## What is in here
 
 ```
-public/index.html   marketing page, pricing, FAQ
+public/index.html   marketing page: sample report, 30 checks, price, FAQ
+public/privacy.html what leaves the browser and what never does
+public/terms.html   licence scope, no-warranty, refunds via Payhip
 public/app.html     the audit app
-public/app.js       audit state, rendering, licence gate, report, ticket
+public/app.js       audit state, rendering, licence gate, report, ticket, CSV
 public/checks.js    the 30 checks: instruction, reason, severity
 public/config.js    brand, price, Payhip link, support email  ← edit this
 public/styles.css   all styling, including print rules
+public/favicon.svg  icon
 worker.js           /api/licence (Payhip verification) + static assets
 server.mjs          local dev server, runs the same worker
 sites.manifest.json hosting manifest
 LICENSE             commercial licence: private source, paid keys
 ```
+
+## Free and Pro
+
+| | Free | Pro (one payment) |
+| --- | --- | --- |
+| All 30 checks | yes | yes |
+| Audits in progress | one shop | unlimited |
+| Report on screen | yes | yes |
+| Print / save as PDF | — | yes |
+| Ticket export (.md) | — | yes |
+| Re-test log with fix notes | — | yes |
+| Answers as CSV | — | yes |
+| JSON backup and restore | yes | yes |
+
+The gate lives in `public/app.js` (`isPro()`), so it is deliberately soft: this is a
+static app, anyone determined can patch their own copy. The licence key stops casual
+sharing and refund abuse.
+
+An **example audit** (invented notes, one verified fix) is one click away from the empty
+state, so a buyer can see the report and the ticket before entering anything about their
+own shop.
 
 ## Local development
 
@@ -104,7 +128,10 @@ Set the same two environment variables on the host (`PAYHIP_PRODUCT_SECRET`,
 
 - **Name, price, links**: `public/config.js`.
 - **Checks**: `public/checks.js` — each entry has `stage`, `severity`, `title`, `test`,
-  `why`. Add or remove freely; counts on the landing page are written by hand.
+  `why`. Add or remove freely; the counts on the landing page and the four stage names in
+  `STAGES` are written by hand, so keep them in step.
+- **Sample report** on the landing page: static rows in `public/index.html`, labelled as an
+  example. Keep the label if you change the rows.
 - **Market**: the checks are written for a European/BLIK-and-card context. Change the
   payment checks for your market before selling elsewhere.
 

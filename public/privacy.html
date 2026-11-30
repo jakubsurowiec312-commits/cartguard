@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy — CartGuard</title>
+    <meta name="description" content="CartGuard keeps your audit on your own device. Here is exactly what leaves your browser and what does not." />
+    <meta name="robots" content="index" />
+    <link rel="canonical" href="/privacy.html" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="brand" href="/">Cart<span>Guard</span></a>
+        <nav class="site-nav">
+          <a href="/#how">How it works</a>
+          <a href="/#checks">The 30 checks</a>
+          <a href="/#pricing">Price</a>
+          <a href="/#faq">Questions</a>
+        </nav>
+        <a class="btn btn-primary" data-buy href="/#pricing">Get it — <span data-price>$29.99</span></a>
+      </div>
+    </header>
+
+    <main class="legal">
+      <div class="wrap-narrow">
+        <p class="eyebrow">Privacy</p>
+        <h1>Your audit stays on your device.</h1>
+        <p class="legal-lead">
+          CartGuard is a single page that runs in your browser. There is no account, no
+          database of customers and no analytics script. This page says plainly what leaves
+          your browser, and what does not.
+        </p>
+
+        <h2>What stays on your device</h2>
+        <p>
+          Everything you type into the audit: the shop name, the address, your notes, the
+          evidence links and the answers. It is stored in your browser's local storage under
+          the key <code>cartguard.v1</code> and it is never uploaded. If you clear your site
+          data, it is gone — use <strong>Export backup</strong> before you do.
+        </p>
+
+        <h2>What is sent, and only when</h2>
+        <ul>
+          <li>
+            <strong>A licence key</strong>, when you press Unlock. It goes to our small
+            licence endpoint, which passes it to Payhip to ask whether the key is valid and
+            enabled. The answer comes back with the buyer's email address from that purchase,
+            which we show you and do not store on the server.
+          </li>
+          <li>
+            <strong>Ordinary web server logs</strong> kept by the host of this site: IP
+            address, requested file, time. They are used to run and protect the site, nothing
+            else.
+          </li>
+        </ul>
+        <p>
+          No licence key is sent when you are only doing an audit, and no audit content is
+          ever part of that request.
+        </p>
+
+        <h2>What we never ask for</h2>
+        <p>
+          No shop login, no admin password, no card number, no customer data. When a check
+          asks you to place a real order, you do it in your own shop with your own card and
+          refund it. Please do not put card numbers, passwords or customer details into the
+          note fields.
+        </p>
+
+        <h2>Cookies</h2>
+        <p>
+          None. The app uses local storage for your audits and the licence, and that is it.
+          Nothing here tracks you across other sites.
+        </p>
+
+        <h2>Payments and the seller</h2>
+        <p>
+          The purchase is handled by Payhip, which acts as the merchant and takes the payment
+          details. Their privacy policy applies to the checkout. We receive the order
+          confirmation and the licence key that Payhip generates.
+        </p>
+
+        <h2>Removing your data</h2>
+        <p>
+          In the app, <strong>Data &amp; licence → Delete everything</strong> clears the audits
+          in that browser. To have a licence removed from our records, write to
+          <a data-support href="#">support</a>.
+        </p>
+
+        <p class="legal-foot">
+          Questions about this page: <a data-support href="#">support</a>. Last updated
+          <span data-year>2026</span>.
+        </p>
+      </div>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <span>© <span data-year>2026</span> CartGuard. A self-audit tool, not an automated monitoring service.</span>
+        <nav>
+          <a href="/app.html">The audit</a>
+          <a href="/privacy.html">Privacy</a>
+          <a href="/terms.html">Terms</a>
+          <a data-support href="#">Support</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script type="module" src="/site.js"></script>
+  </body>
+</html>
