@@ -10,39 +10,103 @@ const tabsEl = document.getElementById("tabs");
 const selectEl = document.getElementById("project-select");
 const badgeEl = document.getElementById("plan-badge");
 const newBtn = document.getElementById("new-project");
+const saveNote = document.getElementById("save-note");
 
 let state = loadState();
 let tab = "audit";
 let stage = STAGES[0].id;
 let notice = "";
+let highlight = "";
+let saveTimer = 0;
 
 /* ---------------------------------------------------------------- state --- */
+
+function blankState() {
+  return { licence: { key: "", valid: false, email: "", checkedAt: 0 }, projects: [], activeId: null };
+}
+
+function normalizeProject(raw) {
+  if (!raw || typeof raw !== "object" || !raw.id) return null;
+
+  const results = {};
+  if (raw.results && typeof raw.results === "object") {
+    for (const [id, result] of Object.entries(raw.results)) {
+      if (!result || typeof result !== "object") continue;
+      if (!["pass", "fail", "na"].includes(result.status)) continue;
+      if (!checkById(id)) continue;
+      results[id] = {
+        status: result.status,
+        note: String(result.note || ""),
+        evidence: String(result.evidence || ""),
+        testedAt: String(result.testedAt || ""),
+      };
+    }
+  }
+
+  const fixes = {};
+  if (raw.fixes && typeof raw.fixes === "object") {
+    for (const [id, fix] of Object.entries(raw.fixes)) {
+      if (!fix || typeof fix !== "object" || !fix.at || !checkById(id)) continue;
+      fixes[id] = { at: String(fix.at), note: String(fix.note || "") };
+    }
+  }
+
+  const now = new Date().toISOString();
+  return {
+    id: String(raw.id),
+    storeName: String(raw.storeName || "").trim(),
+    storeUrl: String(raw.storeUrl || "").trim(),
+    tester: String(raw.tester || "").trim(),
+    createdAt: raw.createdAt || now,
+    updatedAt: raw.updatedAt || raw.createdAt || now,
+    results,
+    fixes,
+    example: Boolean(raw.example),
+  };
+}
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
+      const projects = Array.isArray(parsed.projects)
+        ? parsed.projects.map(normalizeProject).filter(Boolean)
+        : [];
+      const licence = parsed.licence && typeof parsed.licence === "object"
+        ? { key: "", valid: false, email: "", checkedAt: 0, ...parsed.licence }
+        : { key: "", valid: false, email: "", checkedAt: 0 };
       return {
-        licence: parsed.licence && typeof parsed.licence === "object"
-          ? { key: "", valid: false, email: "", checkedAt: 0, ...parsed.licence }
-          : { key: "", valid: false, email: "", checkedAt: 0 },
-        projects: Array.isArray(parsed.projects) ? parsed.projects : [],
-        activeId: parsed.activeId || null,
+        licence,
+        projects,
+        activeId: projects.some((project) => project.id === parsed.activeId)
+          ? parsed.activeId
+          : projects.length
+            ? projects[0].id
+            : null,
       };
     }
   } catch (error) {
     console.warn("Could not read saved audits:", error);
   }
-  return { licence: { key: "", valid: false, email: "", checkedAt: 0 }, projects: [], activeId: null };
+  return blankState();
 }
 
-function saveState() {
+function saveState(report = true) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (report) flashSaved();
   } catch (error) {
     notice = "Could not save to this browser's storage. Export a backup before closing the tab.";
   }
+}
+
+function flashSaved(text = "Saved") {
+  if (!saveNote) return;
+  saveNote.textContent = text;
+  saveNote.classList.add("is-on");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => saveNote.classList.remove("is-on"), 1500);
 }
 
 function isPro() {
@@ -51,6 +115,10 @@ function isPro() {
 
 function activeProject() {
   return state.projects.find((project) => project.id === state.activeId) || null;
+}
+
+function touch(project) {
+  project.updatedAt = new Date().toISOString();
 }
 
 function createProject(data) {
@@ -64,9 +132,60 @@ function createProject(data) {
     updatedAt: now,
     results: {},
     fixes: {},
+    example: Boolean(data.example),
   };
   state.projects.unshift(project);
   state.activeId = project.id;
+  saveState(false);
+  return project;
+}
+
+const EXAMPLE_ANSWERS = {
+  p1: ["pass", "Added the same mug twice, the counter went up both times."],
+  p2: ["fail", "Clicked Add to cart with no size chosen: nothing happened, no message."],
+  p3: ["pass", ""],
+  p4: ["pass", "Out of stock item was refused with a clear message."],
+  p5: ["pass", ""],
+  p6: ["fail", "Delivery cost only appears after the address step."],
+  p7: ["na", "This shop does not take promo codes."],
+  p8: ["pass", ""],
+  c1: ["pass", ""],
+  c2: ["pass", ""],
+  c3: ["pass", "Changed 1 to 3 and back to 1, totals followed every time."],
+  c4: ["pass", ""],
+  c5: ["fail", "Shipping is only shown inside checkout, never in the cart."],
+  c6: ["na", ""],
+  f1: ["pass", "Guest checkout works without an account."],
+  f2: ["pass", ""],
+  f3: ["pass", ""],
+  f4: ["fail", "One generic error at the top of the form, no field is highlighted."],
+  f5: ["pass", "Local postcode format accepted."],
+  f6: ["pass", ""],
+  f7: ["pass", ""],
+  f8: ["pass", ""],
+  f9: ["pass", ""],
+  y1: ["pass", "Ordered the cheapest item, paid by wallet, refunded the same day."],
+  y2: ["na", "No test card available from this payment provider."],
+  y3: ["pass", "Came back to the confirmation page correctly."],
+  y4: ["pass", ""],
+  y5: ["fail", "No confirmation email after 40 minutes; it arrived in spam the next day."],
+  y6: ["pass", ""],
+  y7: ["pass", ""],
+};
+
+function createExampleProject() {
+  const project = createProject({
+    storeName: "Nordic Ceramics (example)",
+    storeUrl: "https://example-shop.test",
+    tester: "Example audit",
+    example: true,
+  });
+  const stamp = new Date().toISOString();
+  for (const [id, [status, note]] of Object.entries(EXAMPLE_ANSWERS)) {
+    project.results[id] = { status, note, evidence: "", testedAt: stamp };
+  }
+  // One fix already verified, so the re-test log is visible in the example.
+  project.fixes = { f4: { at: stamp, note: "Theme update, errors now point at the field" } };
   saveState();
   return project;
 }
@@ -98,6 +217,12 @@ function summarize(project) {
   return { pass, fail, na, open, total, applicable, score, done: pass + fail + na, failures };
 }
 
+function sortedFailures(summary) {
+  return [...summary.failures].sort(
+    (a, b) => SEVERITY_ORDER[a.check.severity] - SEVERITY_ORDER[b.check.severity],
+  );
+}
+
 /* -------------------------------------------------------------- helpers --- */
 
 function esc(value = "") {
@@ -120,6 +245,13 @@ function fmtDateTime(iso) {
   return date.toLocaleString("en-GB", {
     year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
   });
+}
+
+function slug(value = "") {
+  return String(value)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "shop";
 }
 
 function download(filename, text, type = "application/json") {
@@ -159,11 +291,14 @@ function renderChrome() {
   if (state.projects.length) {
     selectEl.disabled = false;
     selectEl.innerHTML = state.projects
-      .map((project) => `<option value="${project.id}"${project.id === state.activeId ? " selected" : ""}>${esc(project.storeName || "Untitled shop")}</option>`)
+      .map((project) => {
+        const label = `${esc(project.storeName || "Untitled shop")}${project.example ? " · example" : ""}`;
+        return `<option value="${project.id}"${project.id === state.activeId ? " selected" : ""}>${label}</option>`;
+      })
       .join("");
   } else {
     selectEl.disabled = true;
-    selectEl.innerHTML = '<option>No audit yet</option>';
+    selectEl.innerHTML = "<option>No audit yet</option>";
   }
 
   for (const button of tabsEl.querySelectorAll(".tab")) {
@@ -174,7 +309,10 @@ function renderChrome() {
 function setupHTML() {
   return `<section class="panel">
     <h2>Start an audit</h2>
-    <p class="panel-lead">Three fields, then walk your own shop the way a customer does. Nothing leaves this browser.</p>
+    <p class="panel-lead">
+      Three fields, then walk your own shop the way a customer does. Thirty checks, about
+      forty to ninety minutes, and everything is saved as you go. Nothing leaves this browser.
+    </p>
     <form id="setup-form">
       <label class="field"><span>Shop name</span>
         <input name="storeName" required autocomplete="organization" placeholder="e.g. Nordic Ceramics" />
@@ -187,8 +325,13 @@ function setupHTML() {
       </label>
       <div class="row-actions">
         <button class="btn" type="submit">Create the audit</button>
+        <button class="btn btn-ghost" type="button" id="load-example">Load an example audit</button>
       </div>
     </form>
+    <p class="hint">
+      The example is a finished audit with invented notes, so you can see the report and the ticket
+      before you test your own shop. Delete it whenever you like.
+    </p>
     ${notice ? `<p class="msg error">${esc(notice)}</p>` : ""}
   </section>`;
 }
@@ -232,20 +375,13 @@ function renderAudit() {
   const percent = Math.round((summary.done / summary.total) * 100);
 
   const stageButtons = STAGES.map((item) => {
-    const counts = CHECKS_BY_STAGE(item.id).reduce(
-      (acc, check) => {
-        const status = project.results[check.id] ? project.results[check.id].status : "";
-        if (status === "pass") acc.pass += 1;
-        else if (status === "fail") acc.fail += 1;
-        else if (status === "na") acc.na += 1;
-        return acc;
-      },
-      { pass: 0, fail: 0, na: 0 },
-    );
-    const done = counts.pass + counts.fail + counts.na;
-    const totalForStage = CHECKS_BY_STAGE(item.id).length;
+    const stageChecks = CHECKS_BY_STAGE(item.id);
+    const done = stageChecks.filter((check) => {
+      const result = project.results[check.id];
+      return result && result.status;
+    }).length;
     return `<button class="stage-btn${item.id === stage ? " is-active" : ""}" type="button" data-stage="${item.id}">
-      ${esc(item.short)} ${esc(item.label)}<span class="mini">${done}/${totalForStage}</span>
+      ${esc(item.short)} ${esc(item.label)}<span class="mini">${done}/${stageChecks.length}</span>
     </button>`;
   }).join("");
 
@@ -259,7 +395,20 @@ function renderAudit() {
     <h2>${esc(info.short)} — ${esc(info.label)}</h2>
     <p class="panel-lead">${esc(info.blurb)}</p>
     <div style="margin-top:20px">${CHECKS_BY_STAGE(info.id).map(makeCheckCard(project)).join("")}</div>
+    <div class="jump-bar">
+      <p class="hint">${summary.open ? `${summary.open} check${summary.open === 1 ? "" : "s"} still unanswered in this audit.` : "Every check has an answer. The report is ready."}</p>
+      ${summary.open ? `<button class="link-btn" type="button" id="jump-unanswered">Go to the first unanswered check</button>` : `<button class="link-btn" type="button" data-tab="report">Open the report</button>`}
+    </div>
   </section>`;
+
+  if (highlight) {
+    const target = view.querySelector(`[data-check="${highlight}"]`);
+    if (target) {
+      target.classList.add("is-highlight");
+      target.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+    highlight = "";
+  }
 }
 
 function progressHTML(summary) {
@@ -272,11 +421,45 @@ function progressHTML(summary) {
   </div>`;
 }
 
+function verdictFor(summary) {
+  const critical = summary.failures.filter((item) => item.check.severity === "critical").length;
+  if (summary.done === 0) {
+    return { tone: "", title: "Nothing recorded yet.", text: "Work through the audit and this page fills itself in." };
+  }
+  if (critical) {
+    return {
+      tone: "is-bad",
+      title: `${critical} critical ${critical === 1 ? "problem" : "problems"} found.`,
+      text: "These lose orders today. Fix them before the next promotion, then re-test and mark them here.",
+    };
+  }
+  if (summary.fail) {
+    return {
+      tone: "is-warn",
+      title: `${summary.fail} ${summary.fail === 1 ? "item needs" : "items need"} attention.`,
+      text: "Nothing critical, but each of these makes the path harder than it should be.",
+    };
+  }
+  if (summary.open) {
+    return {
+      tone: "",
+      title: "Nothing failing so far.",
+      text: `${summary.open} checks are still unanswered. Finish them before you trust the result.`,
+    };
+  }
+  return {
+    tone: "",
+    title: "Clean pass.",
+    text: "Every applicable check passed. Repeat the audit after the next theme, payment or shipping change.",
+  };
+}
+
 function renderReport() {
   const project = activeProject();
   const summary = summarize(project);
-  const sorted = [...summary.failures].sort((a, b) => SEVERITY_ORDER[a.check.severity] - SEVERITY_ORDER[b.check.severity]);
+  const failures = sortedFailures(summary);
   const pro = isPro();
+  const verdict = verdictFor(summary);
 
   const breakdown = STAGES.map((item) => {
     const stageChecks = CHECKS_BY_STAGE(item.id);
@@ -289,28 +472,48 @@ function renderReport() {
     </div>`;
   }).join("");
 
-  const rows = sorted.length
-    ? sorted.map(({ check, result }) => {
+  const topFixes = failures.length
+    ? `<section class="panel">
+        <h2>Fix these first</h2>
+        <p class="panel-lead">The short version, in the order that recovers the most orders per hour of work.</p>
+        <ol class="topfix">
+          ${failures.slice(0, 3).map(({ check, result }) => `<li>
+            <div>
+              <b>${esc(check.title)}</b>
+              <small>${esc(SEVERITY_LABEL[check.severity])} · ${esc(stageById(check.stage).label)}${result.note ? ` · ${esc(result.note.slice(0, 120))}` : ""}</small>
+            </div>
+          </li>`).join("")}
+        </ol>
+      </section>`
+    : "";
+
+  const rows = failures.length
+    ? failures.map(({ check, result }) => {
         const fix = project.fixes[check.id];
+        let fixCell = `<span class="hint" style="margin:0">Pro</span>`;
+        if (fix) {
+          fixCell = `<span class="sev" style="color:var(--ok);border-color:var(--ok)">Fixed ${esc(fmtDate(fix.at))}</span>
+            <div class="fix-note">
+              <input data-fixnote="${check.id}" value="${esc(fix.note)}" placeholder="How it was fixed" aria-label="How it was fixed" />
+              <button class="link-btn" type="button" data-unfix="${check.id}">undo</button>
+            </div>`;
+        } else if (pro) {
+          fixCell = `<button class="status-btn" type="button" data-fix="${check.id}">Mark re-tested</button>`;
+        }
         return `<tr>
           <td><span class="sev sev-${check.severity}">${SEVERITY_LABEL[check.severity]}</span></td>
           <td><strong>${esc(check.title)}</strong><br /><small style="color:var(--muted)">${esc(stageById(check.stage).label)}</small></td>
           <td class="note">${result.note ? esc(result.note) : "<em>no note</em>"}${result.evidence ? `<span class="evidence">${esc(result.evidence)}</span>` : ""}</td>
-          <td>${fix
-            ? `<span class="sev sev-pass" style="color:var(--ok);border-color:var(--ok)">Fixed ${esc(fmtDate(fix.at))}</span>`
-            : pro
-              ? `<button class="status-btn" type="button" data-fix="${check.id}">Mark re-tested</button>`
-              : `<span class="hint" style="margin:0">Pro</span>`}</td>
+          <td>${fixCell}</td>
         </tr>`;
       }).join("")
     : `<tr><td colspan="4" class="note">No failures recorded. That is a good result, and worth re-checking after your next change.</td></tr>`;
 
-  const openCount = summary.open;
   const printBlock = pro
     ? `<button class="btn btn-primary" type="button" id="print-report">Print or save as PDF</button>`
     : lockedBoxHTML(
         "Printing is part of Pro",
-        "Your on-screen report stays free. Pro unlocks the printable version, the ticket and the re-test log.",
+        "The on-screen report stays free. Pro unlocks the printable version, the ticket, the re-test log and CSV export.",
       );
 
   view.innerHTML = `<div class="print-head">
@@ -325,9 +528,15 @@ function renderReport() {
         ${project.updatedAt !== project.createdAt ? `, last updated ${esc(fmtDate(project.updatedAt))}` : ""}.
       </p>
       ${progressHTML(summary)}
-      ${openCount ? `<p class="hint">${openCount} check${openCount === 1 ? "" : "s"} not answered yet. A report is only as complete as the pass.</p>` : ""}
+      <div class="verdict${verdict.tone ? ` ${verdict.tone}` : ""}">
+        <strong>${esc(verdict.title)}</strong>
+        <p>${esc(verdict.text)}</p>
+      </div>
+      ${summary.open ? `<p class="hint">${summary.open} check${summary.open === 1 ? "" : "s"} not answered yet. A report is only as complete as the pass.</p>` : ""}
       <div class="stage-breakdown">${breakdown}</div>
     </section>
+
+    ${topFixes}
 
     <section class="panel">
       <h2>What needs fixing</h2>
@@ -392,6 +601,11 @@ function renderSettings() {
          <p class="msg" id="licence-msg" role="status"></p>
        </div>`;
 
+  const answered = state.projects.reduce(
+    (sum, project) => sum + Object.values(project.results).filter((result) => result.status).length,
+    0,
+  );
+
   view.innerHTML = `<section class="panel">
       <h2>Licence</h2>
       ${licenceArea}
@@ -405,9 +619,10 @@ function renderSettings() {
         <button class="btn btn-ghost" type="button" id="export-data">Export backup</button>
         <button class="btn btn-ghost" type="button" id="import-data">Import backup</button>
         <input type="file" id="import-file" accept="application/json,.json" hidden />
+        ${pro ? `<button class="btn btn-ghost" type="button" id="export-csv">Export answers as CSV</button>` : ""}
         <button class="btn btn-ghost" type="button" id="wipe-data">Delete everything</button>
       </div>
-      <p class="hint">${state.projects.length} audit${state.projects.length === 1 ? "" : "s"} stored, ${state.projects.reduce((sum, project) => sum + Object.values(project.results).filter((result) => result.status).length, 0)} answers recorded.</p>
+      <p class="hint">${state.projects.length} audit${state.projects.length === 1 ? "" : "s"} stored, ${answered} answers recorded.</p>
       ${notice ? `<p class="msg error">${esc(notice)}</p>` : ""}
     </section>
 
@@ -415,6 +630,7 @@ function renderSettings() {
       <h2>About</h2>
       <p class="panel-lead">${esc(CONFIG.BRAND)} ${esc(CONFIG.VERSION)} — a self-audit tool for shop owners. It does not crawl your shop and it is not a certification.</p>
       <p class="hint">Support: <a href="mailto:${esc(CONFIG.SUPPORT_EMAIL)}">${esc(CONFIG.SUPPORT_EMAIL)}</a></p>
+      <p class="hint"><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms of the licence</a></p>
     </section>`;
 }
 
@@ -448,7 +664,7 @@ function gateHTML() {
 
 function ticketMarkdown(project) {
   const summary = summarize(project);
-  const sorted = [...summary.failures].sort((a, b) => SEVERITY_ORDER[a.check.severity] - SEVERITY_ORDER[b.check.severity]);
+  const failures = sortedFailures(summary);
   const lines = [];
 
   lines.push(`# Checkout audit — ${project.storeName || "store"}`);
@@ -459,13 +675,13 @@ function ticketMarkdown(project) {
   lines.push(`- Result: ${summary.pass} of ${summary.applicable} applicable checks passed (${summary.fail} failed, ${summary.na} not applicable)`);
   lines.push("");
 
-  if (!sorted.length) {
+  if (!failures.length) {
     lines.push("No failures recorded on this pass. Nothing to fix from this audit.");
   } else {
     lines.push("## Please fix, in this order");
     lines.push("");
     for (const severity of ["critical", "major", "minor"]) {
-      const group = sorted.filter((item) => item.check.severity === severity);
+      const group = failures.filter((item) => item.check.severity === severity);
       if (!group.length) continue;
       lines.push(`### ${SEVERITY_LABEL[severity]}`);
       lines.push("");
@@ -475,7 +691,7 @@ function ticketMarkdown(project) {
         lines.push(`   - How to reproduce: ${item.check.test}`);
         if (item.result.note) lines.push(`   - What I saw: ${item.result.note.replace(/\s+/g, " ").trim()}`);
         if (item.result.evidence) lines.push(`   - Evidence: ${item.result.evidence}`);
-        lines.push(`   - Status: ${fix ? `marked fixed on ${fmtDate(fix.at)}, needs a re-test` : "open"}`);
+        lines.push(`   - Status: ${fix ? `verified fixed on ${fmtDate(fix.at)}${fix.note ? ` (${fix.note})` : ""}` : "open"}`);
       });
       lines.push("");
     }
@@ -507,6 +723,36 @@ function ticketMarkdown(project) {
   return lines.join("\n");
 }
 
+/* ------------------------------------------------------------------ csv --- */
+
+function csvCell(value) {
+  const text = String(value == null ? "" : value);
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function exportCsv(project) {
+  const rows = [["Stage", "Severity", "Check", "Status", "Note", "Evidence", "Tested at", "Re-tested at"]];
+  for (const check of CHECKS) {
+    const result = project.results[check.id];
+    const fix = project.fixes[check.id];
+    const status = result && result.status
+      ? (result.status === "na" ? "not applicable" : result.status)
+      : "not answered";
+    rows.push([
+      stageById(check.stage).label,
+      SEVERITY_LABEL[check.severity],
+      check.title,
+      status,
+      result ? result.note : "",
+      result ? result.evidence : "",
+      result ? result.testedAt : "",
+      fix ? fix.at : "",
+    ]);
+  }
+  const csv = rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+  download(`cartguard-${slug(project.storeName)}.csv`, `\ufeff${csv}`, "text/csv;charset=utf-8");
+}
+
 /* ------------------------------------------------------------- licence --- */
 
 async function activateLicence(rawKey) {
@@ -536,8 +782,10 @@ async function activateLicence(rawKey) {
         source: data.source || "payhip",
         checkedAt: Date.now(),
       };
-      saveState();
+      saveState(false);
+      notice = "";
       render();
+      flashSaved("Pro unlocked");
       return;
     }
 
@@ -552,7 +800,7 @@ async function activateLicence(rawKey) {
     };
     const text = reasons[data.reason] || "That key could not be verified.";
     state.licence.valid = false;
-    saveState();
+    saveState(false);
     const box = document.getElementById("licence-msg");
     if (box) {
       box.className = "msg error";
@@ -588,13 +836,17 @@ async function revalidateLicence() {
     });
     if (!response.ok) return;
     const data = await response.json();
+    const wasPro = state.licence.valid;
     state.licence.valid = Boolean(data.valid);
     if (data.valid) {
       state.licence.checkedAt = Date.now();
       if (data.email) state.licence.email = data.email;
     }
-    saveState();
-    render();
+    saveState(false);
+    if (wasPro !== state.licence.valid) {
+      render();
+      flashSaved(state.licence.valid ? "Licence confirmed" : "Licence no longer valid");
+    }
   } catch (error) {
     // Offline: keep the last known state rather than locking someone out of their own notes.
     console.warn("Could not re-check the licence right now:", error);
@@ -613,7 +865,7 @@ tabsEl.addEventListener("click", (event) => {
 
 selectEl.addEventListener("change", () => {
   state.activeId = selectEl.value;
-  saveState();
+  saveState(false);
   notice = "";
   if (tab === "gate") tab = "audit";
   render();
@@ -645,7 +897,9 @@ view.addEventListener("submit", (event) => {
   });
   tab = "audit";
   stage = STAGES[0].id;
+  notice = "";
   render();
+  flashSaved("Audit created");
 });
 
 view.addEventListener("click", (event) => {
@@ -669,7 +923,7 @@ view.addEventListener("click", (event) => {
       result.status = status;
       result.testedAt = new Date().toISOString();
     }
-    project.updatedAt = new Date().toISOString();
+    touch(project);
     saveState();
     renderAudit();
     return;
@@ -680,7 +934,18 @@ view.addEventListener("click", (event) => {
     const project = activeProject();
     if (!project || !isPro()) return;
     project.fixes[fixButton.dataset.fix] = { at: new Date().toISOString(), note: "" };
-    project.updatedAt = new Date().toISOString();
+    touch(project);
+    saveState();
+    renderReport();
+    return;
+  }
+
+  const unfixButton = event.target.closest("[data-unfix]");
+  if (unfixButton) {
+    const project = activeProject();
+    if (!project || !isPro()) return;
+    delete project.fixes[unfixButton.dataset.unfix];
+    touch(project);
     saveState();
     renderReport();
     return;
@@ -695,7 +960,7 @@ view.addEventListener("click", (event) => {
   if (event.target.closest("#deactivate")) {
     if (!window.confirm("Remove the licence from this browser? Your audits stay where they are.")) return;
     state.licence = { key: "", valid: false, email: "", checkedAt: 0 };
-    saveState();
+    saveState(false);
     render();
     return;
   }
@@ -703,6 +968,34 @@ view.addEventListener("click", (event) => {
   if (event.target.closest("#print-report")) {
     if (!isPro()) return;
     window.print();
+    return;
+  }
+
+  if (event.target.closest("#load-example")) {
+    if (!isPro() && state.projects.length >= 1) {
+      tab = "gate";
+      render();
+      return;
+    }
+    createExampleProject();
+    tab = "audit";
+    stage = STAGES[0].id;
+    render();
+    flashSaved("Example loaded");
+    return;
+  }
+
+  if (event.target.closest("#jump-unanswered")) {
+    const project = activeProject();
+    if (!project) return;
+    const next = CHECKS.find((check) => {
+      const result = project.results[check.id];
+      return !result || !result.status;
+    });
+    if (!next) return;
+    stage = next.stage;
+    highlight = next.id;
+    renderAudit();
     return;
   }
 
@@ -731,8 +1024,7 @@ view.addEventListener("click", (event) => {
   if (event.target.closest("#download-ticket")) {
     const project = activeProject();
     if (!project) return;
-    const name = (project.storeName || "shop").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    download(`checkout-ticket-${name || "shop"}.md`, ticketMarkdown(project), "text/markdown");
+    download(`checkout-ticket-${slug(project.storeName)}.md`, ticketMarkdown(project), "text/markdown");
     return;
   }
 
@@ -741,6 +1033,13 @@ view.addEventListener("click", (event) => {
       `cartguard-backup-${new Date().toISOString().slice(0, 10)}.json`,
       JSON.stringify({ app: "cartguard", version: 1, exportedAt: new Date().toISOString(), projects: state.projects }, null, 2),
     );
+    return;
+  }
+
+  if (event.target.closest("#export-csv")) {
+    const project = activeProject();
+    if (!project || !isPro()) return;
+    exportCsv(project);
     return;
   }
 
@@ -753,8 +1052,9 @@ view.addEventListener("click", (event) => {
     if (!window.confirm("Delete every audit stored in this browser? Export a backup first if you need them.")) return;
     state.projects = [];
     state.activeId = null;
-    saveState();
+    saveState(false);
     tab = "audit";
+    notice = "";
     render();
     return;
   }
@@ -766,14 +1066,33 @@ view.addEventListener("click", (event) => {
   }
 });
 
+view.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter") return;
+  const input = event.target.closest("#licence-key");
+  if (!input) return;
+  event.preventDefault();
+  activateLicence(input.value);
+});
+
 view.addEventListener("input", (event) => {
   const field = event.target.closest("[data-field]");
-  if (!field) return;
+  const fixNote = event.target.closest("[data-fixnote]");
   const project = activeProject();
   if (!project) return;
+
+  if (fixNote) {
+    const fix = project.fixes[fixNote.dataset.fixnote];
+    if (!fix) return;
+    fix.note = fixNote.value;
+    touch(project);
+    saveState();
+    return;
+  }
+
+  if (!field) return;
   const result = ensureResult(project, field.dataset.id);
   result[field.dataset.field] = field.value;
-  project.updatedAt = new Date().toISOString();
+  touch(project);
   saveState();
 
   const summary = summarize(project);
@@ -792,18 +1111,29 @@ view.addEventListener("change", async (event) => {
   try {
     const text = await input.files[0].text();
     const data = JSON.parse(text);
-    const projects = Array.isArray(data.projects) ? data.projects : Array.isArray(data) ? data : null;
-    if (!projects) throw new Error("No audits found in that file.");
+    const raw = Array.isArray(data.projects) ? data.projects : Array.isArray(data) ? data : null;
+    if (!raw) throw new Error("No audits found in that file.");
+    const projects = raw.map(normalizeProject).filter(Boolean);
+    if (!projects.length) throw new Error("That file has no readable audits.");
     if (!window.confirm(`Import ${projects.length} audit${projects.length === 1 ? "" : "s"}? This replaces the audits in this browser.`)) return;
     state.projects = projects;
-    state.activeId = projects.length ? projects[0].id : null;
+    state.activeId = projects[0].id;
     notice = `Imported ${projects.length} audit${projects.length === 1 ? "" : "s"}.`;
-    saveState();
+    saveState(false);
+    tab = "audit";
     render();
+    flashSaved("Imported");
   } catch (error) {
     notice = `That file could not be read: ${error.message}`;
     render();
   }
+});
+
+window.addEventListener("storage", (event) => {
+  if (event.key !== STORAGE_KEY) return;
+  state = loadState();
+  render();
+  flashSaved("Synced from another tab");
 });
 
 /* ----------------------------------------------------------------- boot --- */
