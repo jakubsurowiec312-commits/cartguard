@@ -73,7 +73,8 @@ export async function verifyLicence(rawKey, env) {
     console.error("Payhip rejected the product secret key (check PAYHIP_PRODUCT_SECRET)");
     return { valid: false, reason: "not_configured" };
   }
-  if (!response.ok && response.status !== 404) {
+  // 400 and 404 are how Payhip says "no such key"; only 5xx and friends are outages.
+  if (!response.ok && response.status !== 400 && response.status !== 404) {
     return { valid: false, reason: "upstream" };
   }
 
@@ -81,12 +82,13 @@ export async function verifyLicence(rawKey, env) {
   let data = null;
   try {
     const parsed = text ? JSON.parse(text) : null;
-    data = parsed && parsed.data ? parsed.data : null;
+    const payload = parsed && parsed.data ? parsed.data : null;
+    // An unknown key can come back as an empty body, a `400`, or `"data": []`.
+    data = Array.isArray(payload) ? payload[0] || null : payload;
   } catch (error) {
     data = null;
   }
 
-  // Payhip answers an unknown key with an empty body, not an error.
   if (!data || data.enabled !== true) return { valid: false, reason: "invalid" };
 
   const expectedProduct = env && env.PAYHIP_PRODUCT_LINK;
