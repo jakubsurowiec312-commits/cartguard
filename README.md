@@ -1,5 +1,7 @@
 # CartGuard
 
+**Buy:** [CartGuard — $29.99](https://payhip.com/b/3FmhB) · **Free audit:** [cartguard-6q8a4o.freebuff.site](https://cartguard-6q8a4o.freebuff.site) · **Shop:** [payhip.com/HelooYiv](https://payhip.com/HelooYiv) · **Facebook:** [facebook.com/CartRounds](https://www.facebook.com/CartRounds)
+
 A guided **30-point checkout path audit** for small shops. The owner walks one real
 purchase — product page, cart, order form, payment — records what happened, and gets a
 report they can print and a ticket a developer can act on.
