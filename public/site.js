@@ -4,7 +4,7 @@ for (const el of document.querySelectorAll("[data-price]")) el.textContent = CON
 for (const el of document.querySelectorAll("[data-year]")) el.textContent = String(new Date().getFullYear());
 
 for (const el of document.querySelectorAll("[data-buy]")) {
-  const placeholder = CONFIG.PAYHIP_URL.includes("REPLACE-WITH");
+  const placeholder = !CONFIG.PAYHIP_URL || CONFIG.PAYHIP_URL.includes("REPLACE-WITH");
   if (placeholder) {
     el.addEventListener("click", (event) => {
       if (window.location.hash === "#pricing") return;
